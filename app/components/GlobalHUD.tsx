@@ -35,6 +35,9 @@ export const GlobalHUD = ({ children, setActiveTab }: { children: React.ReactNod
                 </motion.button>
             </div>
 
+            {/* Deterministic core inspector */}
+            <a href="/calculation-engine" className="fixed bottom-[19rem] left-6 z-[1000] pointer-events-auto bg-stone-950/90 border border-violet-500/40 rounded-xl px-4 py-2 text-violet-300 text-[10px] uppercase tracking-widest">Calculation Core</a>
+
             {/* Daily Tarot Draw Calibration Trigger */}
             <div className="fixed bottom-40 left-6 z-[1000] pointer-events-auto">
                 <motion.button
