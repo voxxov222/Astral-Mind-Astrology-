@@ -9,7 +9,8 @@
     "start": "node dist/server.cjs",
     "lint": "eslint app",
     "test:cosmic-core": "tsx --test tests/cosmic-core.test.ts",
-    "test:living-blueprint": "tsx --test tests/living-blueprint.test.ts"
+    "test:living-blueprint": "tsx --test tests/living-blueprint.test.ts",
+    "build:vercel": "HM_VERCEL_BUILD=1 remix vite:build"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.8",

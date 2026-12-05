@@ -47,7 +47,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       remix({
-        buildDirectory: "dist",
+        buildDirectory: process.env.HM_VERCEL_BUILD === "1" ? "build" : "dist",
         future: {
           v3_fetcherPersist: true,
           v3_relativeSplatPath: true,
