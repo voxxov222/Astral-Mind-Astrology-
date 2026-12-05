@@ -23,6 +23,9 @@ export default defineConfig(({ mode }) => {
         "zustand",
       ],
     },
+    // Astronomy Engine's ESM export is shipped as .js without module metadata.
+    // Bundle it into SSR output instead of asking Node to load that file directly.
+    ssr: { noExternal: ['astronomy-engine'] },
     optimizeDeps: {
       include: [
         "react",
