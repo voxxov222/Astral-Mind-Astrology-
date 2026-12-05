@@ -15,9 +15,9 @@ test('letter mapping and name partition (synthetic test name)',()=>{
  const p=calculatePythagorean('Ada Lovelace','1983-06-01').derivations;
  const get=(metric:string)=>p.find(d=>d.metric===metric)!;
  assert.equal(get('expression').total,36);assert.equal(get('expression').value,9);
- assert.equal(get('soul-urge').total,18);assert.equal(get('personality').total,18);
+ assert.equal(get('soul-urge').total,19);assert.equal(get('personality').total,17);
  assert.equal(calculateChaldean('Ada').derivations[0].total,6);
- assert.equal(calculatePythagorean('Todd','1983-06-01').derivations.find(r=>r.metric==='expression')!.total,16);
+ assert.equal(calculatePythagorean('B Z F','1983-06-01').derivations.find(r=>r.metric==='expression')!.total,16);
  assert.throws(()=>calculateChaldean('中文'));
  assert.equal(DerivationSchema.safeParse({...get('expression'),total:100}).success,false);
 });
@@ -30,7 +30,9 @@ test('explicit historical time and invalid offset',()=>{
 test('astronomy reference instant, repeatability and location dependence',()=>{
  const chart=calculateAstronomy(birth),sun=chart.positions.find(p=>p.body==='Sun')!;
  assert.equal(chart.positions.length,10);assert.equal(sun.sign,'Gemini');
- assert.ok(Math.abs(sun.longitudeDeg-71.0)<1);
+ // Independent Swiss Ephemeris / Moshier reference longitudes, UTC, geocentric tropical.
+ const reference:Record<string,number>={Sun:70.802374,Moon:318.879792,Mercury:48.428318,Venus:115.495916,Mars:71.219912,Jupiter:245.430294,Saturn:208.422349,Uranus:246.950438,Neptune:268.329107,Pluto:207.050261};
+ for(const p of chart.positions){const d=Math.abs(p.longitudeDeg-reference[p.body]);assert.ok(Math.min(d,360-d)<0.15,p.body+' differs from reference by '+d+' degrees');}
  assert.deepEqual(chart,calculateAstronomy(birth));
  const elsewhere=calculateAstronomy({...birth,coordinates:{latitude:0,longitude:0,elevationMeters:0}});
  assert.equal(elsewhere.positions[0].longitudeDeg,sun.longitudeDeg);
