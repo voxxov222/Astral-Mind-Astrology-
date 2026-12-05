@@ -50,6 +50,26 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Private daily study archive. Do not embed in broadly readable social profiles.
+    function validLiving(data, uid) {
+      return data.keys().hasOnly(['ownerId', 'revision', 'state', 'updatedAt'])
+        && data.keys().hasAll(['ownerId', 'revision', 'state', 'updatedAt'])
+        && data.ownerId == uid && data.revision is int && data.revision >= 1
+        && data.updatedAt == request.time && data.state is map
+        && data.state.keys().hasOnly(['version', 'birthDate', 'interests', 'entries', 'completed', 'days'])
+        && data.state.version == 1 && data.state.interests is list && data.state.interests.size() <= 5
+        && data.state.entries is list && data.state.entries.size() <= 200
+        && data.state.completed is list && data.state.completed.size() <= 12
+        && data.state.days is list && data.state.days.size() <= 730;
+    }
+    match /living_blueprints/{uid} {
+      allow get: if isOwner(uid);
+      allow list: if false;
+      allow create: if isOwner(uid) && validLiving(incoming(), uid) && incoming().revision == 1;
+      allow update: if isOwner(uid) && validLiving(incoming(), uid) && incoming().revision == existing().revision + 1;
+      allow delete: if isOwner(uid);
+    }
+
     match /community_posts/{postId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn() && isValidId(postId) && isValidCommunityPost(incoming());

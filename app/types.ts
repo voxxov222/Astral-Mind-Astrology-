@@ -21,6 +21,8 @@ export interface CelestialBody {
 }
 
 export interface CosmicData {
+  /** Deterministic derivations; absent in legacy saved profiles. */
+  calculatedNumerology?: import('./lib/cosmic-core/schemas').Numerology[];
   planets: CelestialBody[];
   nodes: { north: CelestialBody; south: CelestialBody };
   points: { vertex: CelestialBody; partOfFortune: CelestialBody; chiron: CelestialBody; blackMoonLilith: CelestialBody };

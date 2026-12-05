@@ -8,6 +8,7 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { CosmicData } from "../types";
 import { ATLAS_CANON } from "../lib/esotericAtlas";
+import { calculatePythagorean, calculateChaldean } from "../lib/cosmic-core/numerology";
 
 /**
  * Initializes the Gemini Pro engine with the system API key.
@@ -300,6 +301,19 @@ export const generateAncestryResearch = async (lastName: string, maidenName?: st
  * Combines Astrology, Numerology, Kabbalah, and Gematria calculation logic.
  */
 export const fetchCosmicReading = async (input: CosmicInput): Promise<CosmicData> => {
+  // Compute before the model call. AI may interpret these values but cannot set them.
+  const pythagorean = calculatePythagorean(input.name, input.birthDate);
+  const chaldean = calculateChaldean(input.name);
+  const getNumber = (metric: string) => {
+    const result = pythagorean.derivations.find(r => r.metric === metric);
+    if (!result) throw new Error("Missing deterministic metric: " + metric);
+    return result.value;
+  };
+  const authoritative = {
+    lifePath: getNumber("life-path"),
+    expression: getNumber("expression"),
+    soulUrge: getNumber("soul-urge")
+  };
   const ai = getAI();
   const prompt = `
   You are an expert, mystic astrologer, numerologist, and Kabbalist.
@@ -319,7 +333,7 @@ export const fetchCosmicReading = async (input: CosmicInput): Promise<CosmicData
   4. Advanced Cycles: Morning/Evening Star, Arabic Lots (Spirit, Eros), 3 Asteroids, Planet Phases, and 2 Soli-Arcs. MAXIMUM brevity.
   5. Aspects: List 5 aspects (e.g. conjunct, trine). Terse 'meaning'.
   6. Houses: Briefly name all 12 houses and give a 1-sentence 'description'.
-  7. Numerology: Life Path, Expression, Soul Urge numbers.
+  7. Numerology: use these authoritative values verbatim: ${JSON.stringify(authoritative)}. Interpret only. Never recalculate, change, or infer a different number. Core numbers must use the supplied deterministic metrics. Astrology fields in this legacy flow are estimates, not verified astronomical results.
   8. Gematria: nameValue, Reduction, Pattern, nameSequence, dobSequence, numberProperties. Be brief.
   9. Kabbalah: Primary Sephirah and Path.
   10. Torus Analysis: 1 sentence for 'bodyAndFlow', 'mindAndSpiritual', 'cosmicAlignment', 'overallAnalogy', plus brief insights for 'soulAge', 'primaryRay', 'dimensionalFrequency', and 'karmicTheme'.
@@ -446,6 +460,23 @@ export const fetchCosmicReading = async (input: CosmicInput): Promise<CosmicData
       text = text.substring(start, end + 1);
     }
     const data = JSON.parse(text) as CosmicData;
+    const old = data.numerology;
+    // Discard model-generated numeric fields and any core number meanings that
+    // cannot be matched to a known deterministic value.
+    const labels: Record<string, string> = {
+      "life-path": "Life Path", expression: "Expression", "soul-urge": "Soul Urge",
+      personality: "Personality", birthday: "Birthday", attitude: "Attitude", maturity: "Maturity"
+    };
+    data.numerology = {
+      ...authoritative,
+      ...(old?.lifePath === authoritative.lifePath && typeof old.lifePathMeaning === "string" ? {lifePathMeaning: old.lifePathMeaning} : {}),
+      coreNumbers: pythagorean.derivations.filter(r => labels[r.metric]).map(r => ({
+        name: labels[r.metric],
+        value: r.value,
+        meaning: "Calculated using Pythagorean numerology; interpretation is separate."
+      }))
+    };
+    data.calculatedNumerology = [pythagorean, chaldean];
     return data;
   } catch (error) {
     console.error("Error fetching cosmic reading:", error);
