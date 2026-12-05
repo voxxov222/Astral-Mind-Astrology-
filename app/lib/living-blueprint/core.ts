@@ -30,7 +30,8 @@ export function nextLesson(s:LivingState,today:string){
  // Personalize once at session start, then pin; tie-break by curriculum order.
  const score=(l:typeof LESSONS[number])=>l.tags.filter(t=>s.interests.includes(t as Tag)).length;
  const chosen=[...pool].sort((a,b)=>score(b)-score(a));
- return pending.length?chosen[0]:chosen[Math.floor(Date.parse(today+'T00:00:00Z')/86400000)%chosen.length<0?0:Math.floor(Date.parse(today+'T00:00:00Z')/86400000)%chosen.length];
+ const index=Math.floor(Date.parse(today+'T00:00:00Z')/86400000);
+ return pending.length?chosen[0]:chosen[((index%chosen.length)+chosen.length)%chosen.length];
 }
 export function startDay(s:LivingState,today:string):LivingState{
  if(s.days.some(d=>d.date===today))return s;

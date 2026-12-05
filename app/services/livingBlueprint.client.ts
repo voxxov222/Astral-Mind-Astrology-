@@ -11,6 +11,7 @@ export async function loadLiving(uid:string){
 }
 export async function saveLiving(uid:string,state:LivingState,revision:number){
  owner(uid);const validated=LivingStateSchema.parse(state);
+ if(new TextEncoder().encode(JSON.stringify(validated)).length>650000)throw Error('Archive size limit reached. Export and remove older entries before saving.');
  return runTransaction(db,async tx=>{
   owner(uid);const snap=await tx.get(ref(uid));owner(uid);
   const current=snap.exists()?snap.data().revision:0;
